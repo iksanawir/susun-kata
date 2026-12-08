@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Susun Kata Abjad</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E6F3FA; --panel:#FFFFFF; --ink:#16324A; --muted:#4F6B82;
+  --card:#FFD23F; --card-ink:#4A3600; --slot:#F1F7FB; --slot-line:#9BBFD6;
+  --ok:#2FA84F; --bad:#E5573F; --tab:#CFE6F3; --tab-on:#16324A; --tab-on-ink:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0F2233; --panel:#17324A; --ink:#EAF4FB; --muted:#9DB8CC;
+    --card:#FFC933; --card-ink:#3A2B00; --slot:#10283B; --slot-line:#4C7694;
+    --tab:#1F3F58; --tab-on:#EAF4FB; --tab-on-ink:#0F2233;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0F2233; --panel:#17324A; --ink:#EAF4FB; --muted:#9DB8CC;
+  --card:#FFC933; --card-ink:#3A2B00; --slot:#10283B; --slot-line:#4C7694;
+  --tab:#1F3F58; --tab-on:#EAF4FB; --tab-on-ink:#0F2233;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka','Nunito','Trebuchet MS','Comic Sans MS',system-ui,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;touch-action:manipulation}
+.app{width:100%;max-width:520px;padding:16px 16px 28px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:14px}
+.tab{border:0;border-radius:12px;background:var(--tab);color:var(--ink);font:700 22px 'Fredoka',sans-serif;
+  padding:8px 0 6px;cursor:pointer;position:relative}
+.tab[aria-selected="true"]{background:var(--tab-on);color:var(--tab-on-ink)}
+.tab .st{display:block;font-size:10px;min-height:12px;letter-spacing:0}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bigletter{flex:none;width:64px;height:64px;border-radius:20px;background:var(--tab-on);color:var(--tab-on-ink);display:flex;align-items:center;justify-content:center;font:700 40px 'Fredoka',sans-serif}
+.prog{flex:1;height:14px;border-radius:7px;background:var(--tab);overflow:hidden}
+.bar{height:100%;width:0;background:var(--ok);border-radius:7px;transition:width .4s}
+.cnt{flex:none;font-weight:600;font-size:15px;color:var(--muted);min-width:48px;text-align:right}
+.stage{background:var(--panel);border-radius:28px;padding:20px 16px 22px;text-align:center}
+.pic{font-size:clamp(96px,30vw,150px);line-height:1.1;margin:0;user-select:none}
+.say{border:0;background:none;color:var(--muted);font:600 16px 'Fredoka',sans-serif;cursor:pointer;padding:6px 12px;border-radius:12px}
+.say:focus-visible,.tab:focus-visible,.card:focus-visible,.next:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.slots{display:flex;gap:10px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap;min-height:84px}
+.slot{width:68px;height:80px;border-radius:18px;border:3px dashed var(--slot-line);background:var(--slot);
+  display:flex;align-items:center;justify-content:center;font:700 44px 'Fredoka',sans-serif;color:var(--ok)}
+.slot.fill{border-style:solid;border-color:var(--ok);background:var(--panel);animation:pop .25s ease}
+.slot.hover{border-color:var(--ink);transform:scale(1.06)}
+.slot.first{color:var(--bad)}
+.pool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:84px}
+.card{width:68px;height:80px;border-radius:18px;border:0;background:var(--card);color:var(--card-ink);
+  font:700 44px 'Fredoka',sans-serif;cursor:grab;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:none;user-select:none}
+.card.used{visibility:hidden}
+.card.shake{animation:shake .4s}
+.card.hint{animation:blink 1s ease-in-out 3}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.1);opacity:.95}
+.msg{min-height:34px;margin:14px 0 0;font-weight:600;font-size:20px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.win{display:none;margin-top:6px}
+.win.on{display:block}
+.stars{font-size:44px;animation:pop .5s ease}
+.next{margin-top:8px;border:0;border-radius:20px;background:var(--ok);color:#fff;font:700 22px 'Fredoka',sans-serif;
+  padding:14px 36px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.welcome{width:100%;max-width:520px;min-height:100vh;display:flex;align-items:center;padding:16px}
+.welcome[hidden]{display:none}
+.wcard{width:100%;background:var(--panel);border-radius:28px;padding:36px 20px 40px;text-align:center}
+.wpics{font-size:clamp(48px,16vw,76px);line-height:1.2;margin-bottom:8px;user-select:none}
+.wcard h1{margin:0 0 10px;font:700 clamp(30px,9vw,42px) 'Fredoka',sans-serif;color:var(--ink)}
+.wcard p{margin:0 auto 26px;max-width:340px;font-size:19px;line-height:1.4;color:var(--muted)}
+#start{font-size:26px;padding:18px 44px}
+.inst{margin-top:18px;border:0;background:none;color:var(--muted);font:600 17px 'Fredoka',sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
+.inst[hidden]{display:none}
+.foot{margin:14px 4px 0;text-align:center;color:var(--muted);font-size:14px}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes blink{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.18)}50%{box-shadow:0 0 0 8px var(--ok)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@media (max-width:380px){.slot,.card{width:58px;height:70px;font-size:38px}}
+</style>
+<meta name="theme-color" content="#16324A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Susun Kata">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<section class="welcome" id="welcome">
+  <div class="wcard">
+    <div class="wpics" aria-hidden="true">🍎 🐔 ⚽</div>
+    <h1>Susun Kata Abjad</h1>
+    <p>Selamat datang! Ayo belajar membaca dengan menyusun huruf menjadi kata.</p>
+    <button class="next" id="start">Mulai Permainan</button>
+    <div><button class="inst" id="install" hidden>Pasang di layar ponsel</button></div>
+  </div>
+</section>
+<main class="app" id="game" hidden>
+  <div class="head"><div class="bigletter" id="bigletter" aria-live="polite"></div><div class="prog" aria-hidden="true"><div class="bar" id="bar"></div></div><div class="cnt" id="cnt"></div></div>
+  <section class="stage">
+    <p class="pic" id="pic" aria-hidden="true"></p>
+    <button class="say" id="say">🔊 Dengarkan lagi</button>
+    <div class="slots" id="slots" aria-label="Kotak jawaban"></div>
+    <div class="pool" id="pool" aria-label="Kartu huruf"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="win" id="win">
+      <div class="stars">⭐⭐⭐</div>
+      <button class="next" id="next">Next ›</button>
+    </div>
+  </section>
+  <p class="foot">Seret kartu huruf ke kotak, atau ketuk kartunya.</p>
+</main>
+<script>
+var LEVELS=[
+  {abjad:"A",items:[{w:"apel",e:"🍎"},{w:"ayam",e:"🐔"}]},
+  {abjad:"B",items:[{w:"bola",e:"⚽"},{w:"buku",e:"📕"}]},
+  {abjad:"C",items:[{w:"cabe",e:"🌶️"}]},
+  {abjad:"D",items:[{w:"dadu",e:"🎲"}]},
+  {abjad:"E",items:[{w:"ember",e:"🪣"}]},
+  {abjad:"F",items:[{w:"foto",e:"📷"}]},
+  {abjad:"G",items:[{w:"gitar",e:"🎸"}]},
+  {abjad:"H",items:[{w:"hati",e:"❤️"}]},
+  {abjad:"I",items:[{w:"ikan",e:"🐟"}]},
+  {abjad:"J",items:[{w:"jam",e:"🕒"}]},
+  {abjad:"K",items:[{w:"kuda",e:"🐴"}]},
+  {abjad:"L",items:[{w:"lampu",e:"💡"}]},
+  {abjad:"M",items:[{w:"mata",e:"👁️"}]},
+  {abjad:"N",items:[{w:"nanas",e:"🍍"}]},
+  {abjad:"O",items:[{w:"obat",e:"💊"}]},
+  {abjad:"P",items:[{w:"pisang",e:"🍌"}]},
+  {abjad:"R",items:[{w:"roti",e:"🍞"}]},
+  {abjad:"S",items:[{w:"sapi",e:"🐄"}]},
+  {abjad:"T",items:[{w:"topi",e:"🧢"}]},
+  {abjad:"U",items:[{w:"ular",e:"🐍"}]},
+  {abjad:"V",items:[{w:"vas",e:"🏺"}]},
+  {abjad:"W",items:[{w:"wortel",e:"🥕"}]},
+  {abjad:"X",items:[{w:"xilofon",e:"🎶"}]},
+  {abjad:"Y",items:[{w:"yoyo",e:"🪀"}]},
+  {abjad:"Z",items:[{w:"zebra",e:"🦓"}]}
+];
+var stars={}; // abjad -> jumlah soal selesai
+var li=0, qi=0, filled=[], wrong=0, locked=false;
+var $=function(id){return document.getElementById(id)};
+var CHEER=["Hebat!","Pintar sekali!","Bagus!","Keren!"];
+
+function speak(t,rate){
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang="id-ID"; u.rate=rate||0.8; u.pitch=1.15;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function shuffle(a){
+  var b=a.slice();
+  do{ for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;} }
+  while(b.join("")===a.join("") && new Set(a).size>1);
+  return b;
+}
+function renderTabs(){
+  $("bigletter").textContent=LEVELS[li].abjad;
+  $("cnt").textContent=(li+1)+"/"+LEVELS.length;
+  $("bar").style.width=(li*100/LEVELS.length)+"%";
+}
+function cur(){return LEVELS[li].items[qi];}
+function load(){
+  var q=cur(); filled=[]; wrong=0; locked=false;
+  $("pic").textContent=q.e;
+  $("msg").textContent=""; $("msg").className="msg";
+  $("win").classList.remove("on");
+  var slots=$("slots"); slots.innerHTML="";
+  for(var i=0;i<q.w.length;i++){
+    var s=document.createElement("div"); s.className="slot"; s.dataset.i=i; slots.appendChild(s);
+  }
+  var pool=$("pool"); pool.innerHTML="";
+  shuffle(q.w.toUpperCase().split("")).forEach(function(ch){
+    var c=document.createElement("button");
+    c.className="card"; c.textContent=ch; c.dataset.ch=ch;
+    c.setAttribute("aria-label","Huruf "+ch);
+    attach(c); pool.appendChild(c);
+  });
+  setTimeout(function(){speak(q.w);},250);
+}
+function firstEmpty(){
+  var n=cur().w.length;
+  for(var i=0;i<n;i++) if(!filled[i]) return i;
+  return -1;
+}
+function place(card,idx){
+  if(locked||card.classList.contains("used")||idx<0||filled[idx]) return;
+  var q=cur(), ch=card.dataset.ch;
+  if(q.w[idx].toUpperCase()===ch){
+    filled[idx]=ch; card.classList.add("used");
+    var s=$("slots").children[idx]; s.textContent=ch; s.classList.add("fill");
+    if(idx===0) s.classList.remove("first");
+    speak(ch.toLowerCase(),0.7);
+    wrong=0; $("msg").textContent=""; $("msg").className="msg";
+    if(firstEmpty()===-1) finish();
+  } else {
+    wrong++;
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    $("msg").textContent="Coba lagi ya!"; $("msg").className="msg bad";
+    speak("Coba lagi ya!",0.85);
+    if(wrong>=2) hint(idx);
+  }
+}
+function hint(idx){
+  var need=cur().w[idx].toUpperCase();
+  var cards=$("pool").querySelectorAll(".card:not(.used)");
+  for(var i=0;i<cards.length;i++){
+    if(cards[i].dataset.ch===need){cards[i].classList.remove("hint");void cards[i].offsetWidth;cards[i].classList.add("hint");break;}
+  }
+}
+function finish(){
+  locked=true;
+  var q=cur();
+  var k=LEVELS[li].abjad;
+  stars[k]=Math.min((stars[k]||0)+1,LEVELS[li].items.length);
+  renderTabs();
+  $("msg").textContent=CHEER[Math.floor(Math.random()*CHEER.length)]+" "+q.w.toUpperCase();
+  $("msg").className="msg ok";
+  var last=(li===LEVELS.length-1 && qi===LEVELS[li].items.length-1);
+  $("next").textContent=last?"Main lagi dari A":"Next ›";
+  $("win").classList.add("on");
+  setTimeout(function(){speak(q.w+"!",0.75);},500);
+}
+function advance(){
+  if(qi<LEVELS[li].items.length-1){qi++;}
+  else if(li<LEVELS.length-1){li++;qi=0;}
+  else {li=0;qi=0;stars={};}
+  renderTabs(); load();
+}
+// seret atau ketuk
+function attach(card){
+  card.addEventListener("pointerdown",function(e){
+    if(locked||card.classList.contains("used")) return;
+    e.preventDefault();
+    var sx=e.clientX, sy=e.clientY, moved=false, ghost=null, over=null;
+    function move(ev){
+      if(!moved && Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>8){
+        moved=true; ghost=card.cloneNode(true); ghost.className="card ghost";
+        ghost.style.width=card.offsetWidth+"px"; ghost.style.height=card.offsetHeight+"px";
+        document.body.appendChild(ghost); card.style.opacity=".35";
+      }
+      if(moved){
+        ghost.style.left=ev.clientX+"px"; ghost.style.top=ev.clientY+"px";
+        var el=document.elementFromPoint(ev.clientX,ev.clientY);
+        var s=el&&el.closest?el.closest(".slot"):null;
+        if(over&&over!==s) over.classList.remove("hover");
+        if(s) s.classList.add("hover"); over=s;
+      }
+    }
+    function up(ev){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      document.removeEventListener("pointercancel",up);
+      card.style.opacity="";
+      if(over) over.classList.remove("hover");
+      if(ghost) ghost.remove();
+      if(moved){
+        var el=document.elementFromPoint(ev.clientX,ev.clientY);
+        var s=el&&el.closest?el.closest(".slot"):null;
+        if(s) place(card,parseInt(s.dataset.i,10));
+      } else {
+        place(card,firstEmpty());
+      }
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+    document.addEventListener("pointercancel",up);
+  });
+  card.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();place(card,firstEmpty());}
+  });
+}
+$("say").onclick=function(){speak(cur().w);};
+$("next").onclick=advance;
+$("start").onclick=function(){
+  $("welcome").hidden=true; $("game").hidden=false;
+  renderTabs(); load();
+};
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault(); deferred=e; $("install").hidden=false;
+});
+$("install").onclick=function(){
+  if(!deferred) return;
+  deferred.prompt();
+  deferred.userChoice.then(function(){deferred=null;$("install").hidden=true;});
+};
+window.addEventListener("appinstalled",function(){$("install").hidden=true;});
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
