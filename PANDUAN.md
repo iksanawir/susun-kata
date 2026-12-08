@@ -1,26 +1,21 @@
-# Susun Kata Abjad (PWA)
+# Susun Kata Abjad v2
 
-Isi folder ini:
-- index.html (aplikasi)
-- manifest.webmanifest (nama, ikon, warna)
-- sw.js (service worker, membuat aplikasi jalan tanpa internet)
-- icon-192.png, icon-512.png, icon-maskable-512.png
+Berkas: index.html, manifest.webmanifest, sw.js, tiga ikon, daftar-kata.txt, PANDUAN.md
 
-## Cara menayangkan (pilih salah satu)
-PWA hanya bisa dipasang lewat alamat HTTPS, jadi berkas harus ditaruh di hosting.
-1. Netlify Drop (paling mudah): buka app.netlify.com/drop, lalu seret folder hasil ekstrak zip ini.
-2. GitHub Pages: unggah semua berkas ke repositori, aktifkan Pages di Settings.
-3. Hosting lain yang mendukung HTTPS juga bisa.
+## Memperbarui dari v1 (GitHub)
+Unggah semua berkas ini ke repositori (Add file, Upload files) dan timpa yang lama. Versi di sw.js sudah dinaikkan ke v2.
 
-## Cara memasang di ponsel
-- Android (Chrome): buka alamatnya, ketuk "Pasang di layar ponsel" di halaman awal, atau menu titik tiga lalu "Instal aplikasi".
-- iPhone (Safari): ketuk Bagikan lalu "Tambah ke Layar Utama".
-Buka sekali dengan internet. Setelah itu aplikasi jalan tanpa internet.
+## Mengatur tujuan Saran dan Kritik
+Buka index.html, cari dua baris di bagian atas skrip:
+  var FB_EMAIL="...";   sudah berisi muhammadiksanaffandi@gmail.com
+  var FB_WA="";      isi nomor WhatsApp, contoh 6281234567890
+Jika keduanya kosong, pengguna hanya melihat tombol Salin teks. Naikkan versi di sw.js setiap kali mengubah berkas.
 
-## Saat Anda mengubah aplikasi
-Naikkan angka versi di sw.js (susun-kata-v1 menjadi susun-kata-v2), supaya ponsel mengambil versi baru.
+## Rekaman suara dan gambar sendiri (opsional)
+Buat folder audio/kata, audio/huruf, dan images di samping index.html. Nama berkas ada di daftar-kata.txt.
+Aplikasi memakai rekaman jika ada, dan suara bawaan perangkat jika tidak ada. Untuk audio/huruf, rekam bunyinya ("b", bukan "be").
+Agar rekaman dan gambar juga tersedia saat offline pada pembukaan pertama, tambahkan nama berkasnya ke daftar FILES di sw.js.
 
-## Catatan
-- Membuka index.html langsung dari berkas (tanpa hosting) tetap bisa dimainkan, tetapi tidak bisa dipasang dan tidak offline.
-- Font Fredoka dihapus agar tidak butuh internet, jadi huruf memakai font bawaan perangkat.
-- Suara memakai suara bawaan peramban. Ketersediaannya bergantung pada perangkat.
+## Menu Guru
+Ketuk ikon roda gigi di permainan, atau tautan Menu Guru di halaman awal. Jawab soal penjumlahan. Isinya: mode latihan, huruf besar/kecil, urutan kata, lompat ke abjad, laporan kata sulit, hapus progres, dan Saran dan Kritik.
+Progres tersimpan di perangkat masing-masing (tidak dikirim ke mana pun).

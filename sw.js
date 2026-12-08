@@ -1,5 +1,5 @@
 // Ubah angka versi setiap kali Anda mengubah isi aplikasi
-var CACHE = "susun-kata-v1";
+var CACHE = "susun-kata-v3";
 var FILES = ["./", "./index.html", "./manifest.webmanifest",
              "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
